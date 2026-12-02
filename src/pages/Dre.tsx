@@ -21,6 +21,7 @@ import { brl, nomeMes, rpc } from '@/lib/fin'
 
 type Posicao = {
   saldo_contas: number
+  saldo_investimentos: number
   a_pagar_7: number
   a_pagar_30: number
   a_pagar_vencidas: number
@@ -173,11 +174,17 @@ export default function Dre() {
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Indicador
           titulo="Saldo em contas"
           valor={brl(posicao?.saldo_contas)}
           nota={`${posicao?.contas_ligadas ?? 0} conta(s) ligada(s)`}
+          carregando={carregando}
+        />
+        <Indicador
+          titulo="Investimentos"
+          valor={brl(posicao?.saldo_investimentos)}
+          nota="aplicações no C6 (CDB)"
           carregando={carregando}
         />
         <Indicador
@@ -190,6 +197,14 @@ export default function Dre() {
           titulo="Saiu no mês"
           valor={brl(dre?.saidas)}
           nota="extrato, fora transferências"
+          carregando={carregando}
+        />
+        <Indicador
+          titulo="Caixa total"
+          valor={brl(
+            Number(posicao?.saldo_contas ?? 0) + Number(posicao?.saldo_investimentos ?? 0),
+          )}
+          nota="contas + investimentos"
           carregando={carregando}
         />
         <Indicador
