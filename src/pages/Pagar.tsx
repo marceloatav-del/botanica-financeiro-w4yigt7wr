@@ -32,6 +32,14 @@ type ContaPagar = {
   dias: number
 }
 
+/* abre no mes corrente; se nao houver, no ultimo mes com movimento */
+function mesInicial(meses: string[]): string {
+  const agora = new Date()
+  const atual = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`
+  if (meses.includes(atual)) return atual
+  return meses[0]
+}
+
 export default function Pagar() {
   const [meses, setMeses] = useState<string[]>([])
   const [mes, setMes] = useState('')
@@ -46,7 +54,7 @@ export default function Pagar() {
       try {
         const lista = await rpc<string[]>('fin_meses')
         setMeses(lista ?? [])
-        if (lista?.length) setMes(lista[0])
+        if (lista?.length) setMes(mesInicial(lista))
       } catch (e) {
         setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
         setCarregando(false)

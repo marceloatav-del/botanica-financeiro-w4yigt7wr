@@ -41,6 +41,14 @@ type TopForn = { fornecedor: string; valor: number; duplicatas: number }
 
 type FormaPg = { t_pag: string; nome: string; tipo: string; valor: number; dias: number }
 
+/* abre no mes corrente; se nao houver, no ultimo mes fechado com movimento */
+export function mesInicial(meses: string[]): string {
+  const agora = new Date()
+  const atual = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`
+  if (meses.includes(atual)) return atual
+  return meses[0]
+}
+
 const GRUPOS: Record<string, string> = {
   receita_operacional: 'Receitas',
   deducao: 'Deduções',
@@ -69,7 +77,7 @@ export default function Dre() {
       try {
         const lista = await rpc<string[]>('fin_meses')
         setMeses(lista ?? [])
-        if (lista?.length) setMes(lista[0])
+        if (lista?.length) setMes(mesInicial(lista))
       } catch (e) {
         setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
         setCarregando(false)
