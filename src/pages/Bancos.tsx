@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { brl, dataBr, rpc } from '@/lib/fin'
+import { useLoja } from '@/components/Layout'
 
 type Instituicao = {
   codigo: string
@@ -41,6 +42,8 @@ const ROTULO_STATUS: Record<string, string> = {
 }
 
 export default function Bancos() {
+  const { lojaId } = useLoja()
+  const pLoja = lojaId === 'todas' ? null : lojaId
   const [painel, setPainel] = useState<Painel | null>(null)
   const [posicao, setPosicao] = useState<{
     saldo_contas: number
@@ -54,7 +57,9 @@ export default function Bancos() {
       try {
         const [p, pos] = await Promise.all([
           rpc<Painel>('fin_painel'),
-          rpc<{ saldo_contas: number; nao_classificados: number }>('fin_posicao', {}),
+          rpc<{ saldo_contas: number; nao_classificados: number }>('fin_posicao', {
+            p_loja: pLoja,
+          }),
         ])
         setPainel(p)
         setPosicao(pos)
@@ -64,7 +69,7 @@ export default function Bancos() {
         setCarregando(false)
       }
     })()
-  }, [])
+  }, [pLoja])
 
   return (
     <div className="space-y-6">

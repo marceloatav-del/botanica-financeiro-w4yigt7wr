@@ -19,6 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { brl, dataBr, nomeMes, rpc } from '@/lib/fin'
+import { useLoja } from '@/components/Layout'
 
 type ContaPagar = {
   id: number
@@ -41,6 +42,8 @@ function mesInicial(meses: string[]): string {
 }
 
 export default function Pagar() {
+  const { lojaId } = useLoja()
+  const pLoja = lojaId === 'todas' ? null : lojaId
   const [meses, setMeses] = useState<string[]>([])
   const [mes, setMes] = useState('')
   const [vencidas, setVencidas] = useState(false)
@@ -71,6 +74,7 @@ export default function Pagar() {
         const lista = await rpc<ContaPagar[]>('fin_contas_pagar', {
           p_mes: mes,
           p_vencidas: vencidas,
+          p_loja: pLoja,
         })
         setLinhas(lista ?? [])
       } catch (e) {
@@ -79,7 +83,7 @@ export default function Pagar() {
         setCarregando(false)
       }
     })()
-  }, [mes, vencidas])
+  }, [mes, vencidas, pLoja])
 
   const filtradas = useMemo(() => {
     const t = busca.trim().toLowerCase()

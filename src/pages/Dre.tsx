@@ -18,6 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { brl, nomeMes, rpc } from '@/lib/fin'
+import { useLoja } from '@/components/Layout'
 
 type Posicao = {
   saldo_contas: number
@@ -73,6 +74,8 @@ function mesInicial(meses: string[]): string {
 }
 
 export default function Dre() {
+  const { lojaId } = useLoja()
+  const pLoja = lojaId === 'todas' ? null : lojaId
   const [meses, setMeses] = useState<string[]>([])
   const [mes, setMes] = useState('')
   const [posicao, setPosicao] = useState<Posicao | null>(null)
@@ -103,11 +106,15 @@ export default function Dre() {
       setErro('')
       try {
         const [p, cp, tf, fp, d] = await Promise.all([
-          rpc<Posicao>('fin_posicao', {}),
-          rpc<ResumoPagar>('fin_resumo_pagar', { p_mes: mes }),
-          rpc<TopForn[]>('fin_top_fornecedores', { p_mes: mes, p_limite: 10 }),
-          rpc<FormaPg[]>('fin_vendas_formas', { p_mes: mes }),
-          rpc<Dre>('fin_dre_mes', { p_mes: mes }),
+          rpc<Posicao>('fin_posicao', { p_loja: pLoja }),
+          rpc<ResumoPagar>('fin_resumo_pagar', { p_mes: mes, p_loja: pLoja }),
+          rpc<TopForn[]>('fin_top_fornecedores', {
+            p_mes: mes,
+            p_limite: 10,
+            p_loja: pLoja,
+          }),
+          rpc<FormaPg[]>('fin_vendas_formas', { p_mes: mes, p_loja: pLoja }),
+          rpc<Dre>('fin_dre_mes', { p_mes: mes, p_loja: pLoja }),
         ])
         setPosicao(p)
         setPagar(cp)
@@ -120,7 +127,7 @@ export default function Dre() {
         setCarregando(false)
       }
     })()
-  }, [mes])
+  }, [mes, pLoja])
 
   const dinheiro = useMemo(
     () => formas.filter((f) => f.tipo === 'dinheiro').reduce((s, f) => s + Number(f.valor), 0),
