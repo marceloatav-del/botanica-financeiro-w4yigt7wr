@@ -10,6 +10,7 @@ type Instituicao = {
   tipo: string
   natureza: string
   contas: number
+  conectado: boolean
 }
 
 type Conta = {
@@ -64,10 +65,6 @@ export default function Bancos() {
       }
     })()
   }, [])
-
-  const conectados = new Set(
-    (painel?.sincronizacoes ?? []).filter((s) => s.status === 'ok').map((s) => s.fonte),
-  )
 
   return (
     <div className="space-y-6">
@@ -124,7 +121,7 @@ export default function Bancos() {
           {carregando && <Skeleton className="h-32 w-full" />}
           {!carregando &&
             (painel?.instituicoes ?? []).map((i) => {
-              const ok = conectados.has(i.codigo)
+              const ok = i.conectado
               return (
                 <div
                   key={i.codigo}
