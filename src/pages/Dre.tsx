@@ -67,7 +67,7 @@ export default function Dre() {
   useEffect(() => {
     ;(async () => {
       try {
-        const lista = await rpc<string[]>('fin_meses_disponiveis')
+        const lista = await rpc<string[]>('meses')
         setMeses(lista ?? [])
         if (lista?.length) setMes(lista[0])
       } catch (e) {
@@ -84,7 +84,7 @@ export default function Dre() {
       setErro('')
       try {
         const [p, cp, tf, fp] = await Promise.all([
-          rpc<Posicao>('fin_posicao_dia', {}),
+          rpc<Posicao>('posicao', {}),
           rpc<ResumoPagar>('resumo_contas_pagar', { p_mes: mes }),
           rpc<TopForn[]>('top_fornecedores_pagar', { p_mes: mes, p_limite: 10 }),
           rpc<FormaPg[]>('vendas_forma_pagamento', { p_mes: mes }),

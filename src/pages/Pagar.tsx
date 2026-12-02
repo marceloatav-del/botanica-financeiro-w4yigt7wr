@@ -44,7 +44,7 @@ export default function Pagar() {
   useEffect(() => {
     ;(async () => {
       try {
-        const lista = await rpc<string[]>('fin_meses_disponiveis')
+        const lista = await rpc<string[]>('meses')
         setMeses(lista ?? [])
         if (lista?.length) setMes(lista[0])
       } catch (e) {

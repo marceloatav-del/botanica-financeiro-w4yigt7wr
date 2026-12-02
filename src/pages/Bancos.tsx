@@ -52,8 +52,8 @@ export default function Bancos() {
     ;(async () => {
       try {
         const [p, pos] = await Promise.all([
-          rpc<Painel>('painel_bancos'),
-          rpc<{ saldo_contas: number; nao_classificados: number }>('fin_posicao_dia', {}),
+          rpc<Painel>('painel'),
+          rpc<{ saldo_contas: number; nao_classificados: number }>('posicao', {}),
         ])
         setPainel(p)
         setPosicao(pos)
